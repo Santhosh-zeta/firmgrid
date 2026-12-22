@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from firmgrid.boards import FAMILIES, get_family
 
 _BOARD_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+_HUB_LOCATION = re.compile(r"^\d{1,3}(-\d{1,3}(\.\d{1,3}){0,6})?$")
 
 
 class SimulateConfig(BaseModel):
@@ -27,6 +28,23 @@ class SimulateConfig(BaseModel):
     )
 
 
+class PowerConfig(BaseModel):
+    """A USB hub port whose power uhubctl can switch, for recovering a stuck board."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    hub: str = Field(description="Hub location as uhubctl prints it, for example 1-1.")
+    port: int = Field(ge=1, le=32)
+    off_s: float = Field(default=2, ge=0.5, le=30, description="How long power stays off.")
+
+    @field_validator("hub")
+    @classmethod
+    def _hub(cls, value: str) -> str:
+        if not _HUB_LOCATION.match(value):
+            raise ValueError("hub must be a uhubctl location such as 1-1 or 2-1.4")
+        return value
+
+
 class BoardConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -35,6 +53,7 @@ class BoardConfig(BaseModel):
     port: str = Field(description="Prefer a stable /dev/serial/by-id/... path.")
     reset: Literal["rts", "none"] = "rts"
     simulate: SimulateConfig | None = None
+    power: PowerConfig | None = None
 
     @field_validator("id")
     @classmethod

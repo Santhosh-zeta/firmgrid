@@ -13,8 +13,9 @@ from firmgrid import __version__
 from firmgrid.client import ApiError, NodeClient
 from firmgrid.node.config import BoardConfig, NodeConfig
 from firmgrid.node.flasher import EsptoolFlasher, Flasher
+from firmgrid.node.power import PowerControl, PowerError, UhubctlPower
 from firmgrid.node.runner import JobRunner, TransportFactory
-from firmgrid.protocol import BoardInfo, HeartbeatRequest
+from firmgrid.protocol import BoardInfo, HeartbeatRequest, LeaseResponse
 from firmgrid.results import JobResult, JobStatus
 
 log = logging.getLogger("firmgrid.node")
@@ -36,8 +37,10 @@ class NodeAgent:
         client: NodeClient | None = None,
         flasher: Flasher | None = None,
         open_transport: TransportFactory | None = None,
+        power: PowerControl | None = None,
     ) -> None:
         self.config = config
+        self.power = power or UhubctlPower()
         self.client = client or NodeClient(config.coordinator, config.token())
         self.runner = JobRunner(
             self.client,
@@ -74,14 +77,28 @@ class NodeAgent:
             result = JobResult(status=JobStatus.ERROR, summary=f"unknown board {lease.board_id}")
         else:
             log.info("running %s for %s on %s", lease.job_id, lease.project, board.id)
-            try:
-                result = self.runner.run(lease, board)
-            except Exception as exc:  # a node bug must not leave the job hanging
-                log.exception("job %s crashed the runner", lease.job_id)
-                result = JobResult(status=JobStatus.ERROR, summary=f"node error: {exc}")
+            result = self._run_on(lease, board)
         self.client.report(lease.job_id, result)
         log.info("%s finished: %s (%s)", lease.job_id, result.status, result.summary)
+        if board is not None and board.power and result.status is JobStatus.ERROR:
+            # Leave the board fresh for the next job after an infrastructure error.
+            try:
+                self.power.cycle(board)
+            except PowerError as exc:
+                log.warning("power cycle of %s after an error failed: %s", board.id, exc)
         return True
+
+    def _run_on(self, lease: LeaseResponse, board: BoardConfig) -> JobResult:
+        if board.power:
+            try:
+                self.power.cycle(board)
+            except PowerError as exc:
+                return JobResult(status=JobStatus.ERROR, summary=f"power cycle failed: {exc}")
+        try:
+            return self.runner.run(lease, board)
+        except Exception as exc:  # a node bug must not leave the job hanging
+            log.exception("job %s crashed the runner", lease.job_id)
+            return JobResult(status=JobStatus.ERROR, summary=f"node error: {exc}")
 
     def run_forever(self) -> None:
         signal.signal(signal.SIGTERM, self.stop)

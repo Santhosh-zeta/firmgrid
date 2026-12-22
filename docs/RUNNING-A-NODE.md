@@ -49,6 +49,32 @@ Most dev boards wire the serial adapter's RTS line to the chip's EN (reset) pin.
 That is `reset: rts`, the default. If a board has no auto-reset circuit, set
 `reset: none`; jobs on it should not rely on a `reset` step.
 
+### Power cycling (recommended)
+
+A firmware bug can hang a board so hard that its USB serial port disappears.
+If your hub can switch power per port, FirmGrid can cut and restore power before
+every job and after any job that ends in an error:
+
+```bash
+sudo apt install uhubctl
+sudo uhubctl            # lists hubs, their locations and ports
+```
+
+Then add to the board in `node.yaml`:
+
+```yaml
+    power:
+      hub: "1-1"   # the location uhubctl printed
+      port: 2
+      off_s: 2     # optional, seconds without power
+```
+
+uhubctl needs permission to switch hubs. Either run the agent with a udev rule
+that gives your user access to the hub (see the uhubctl README), or skip this
+section; boards still work without it. On a Raspberry Pi 4 or 5 the built-in
+ports switch together, so a cycle there resets every board on them; a hub with
+per-port switching is better for more than one board.
+
 ## 4. Get a token and run
 
 Ask the coordinator admin to register your node. Put the token in a file only
