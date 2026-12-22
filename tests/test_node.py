@@ -157,4 +157,4 @@ def test_example_node_config_is_valid():
 
     from firmgrid.node.config import load_node_config
 
-    load_node_config(Path(__file__).parent.parent / "examples" / "node.yaml")
+    load_node_config(Path(__file__).parent.parent / "examples" / "node.example.yaml")

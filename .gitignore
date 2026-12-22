@@ -13,5 +13,5 @@ htmlcov/
 *.db-wal
 *.db-shm
 artifacts/
-node.yaml
+/node.yaml
 *.token

@@ -89,7 +89,7 @@ and every spec field is in [docs/JOB-SPEC.md](docs/JOB-SPEC.md).
 ```bash
 python3 -m pip install "firmgrid[node]"
 firmgrid node discover                       # find your boards' serial ports
-cp examples/node.yaml node.yaml              # describe your boards
+cp examples/node.example.yaml node.yaml              # describe your boards
 firmgrid node check --config node.yaml
 FIRMGRID_NODE_TOKEN=fgn_... firmgrid node run --config node.yaml
 ```
