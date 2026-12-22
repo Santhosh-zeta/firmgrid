@@ -34,6 +34,8 @@ LEASE_GRACE_S = 120
 MAX_ATTEMPTS = 2
 """A job whose lease expires is retried once on another board, then marked error."""
 NODE_STALE_S = 120
+DEFAULT_MAX_ACTIVE_JOBS = 20
+"""How many queued or running jobs one project may have at once."""
 
 
 class ServiceError(Exception):
@@ -44,7 +46,16 @@ class ServiceError(Exception):
 
 
 class Coordinator:
-    def __init__(self, db: Database, artifact_dir: str | Path) -> None:
+    def __init__(
+        self,
+        db: Database,
+        artifact_dir: str | Path,
+        *,
+        max_active_jobs: int = DEFAULT_MAX_ACTIVE_JOBS,
+    ) -> None:
+        if max_active_jobs < 1:
+            raise ValueError("max_active_jobs must be at least 1")
+        self.max_active_jobs = max_active_jobs
         self.db = db
         self.artifact_dir = Path(artifact_dir)
         self.artifact_dir.mkdir(parents=True, exist_ok=True)
@@ -122,6 +133,16 @@ class Coordinator:
         job_id = new_id("job")
         now = time.time()
         with self.db.tx() as c:
+            active = c.execute(
+                "SELECT COUNT(*) FROM jobs WHERE project_id = ? AND status IN (?, ?)",
+                (project.id, JobStatus.QUEUED.value, JobStatus.LEASED.value),
+            ).fetchone()[0]
+            if active >= self.max_active_jobs:
+                raise ServiceError(
+                    429,
+                    f"this project already has {active} queued or running jobs, the limit is "
+                    f"{self.max_active_jobs}; wait for some to finish or cancel them",
+                )
             c.execute(
                 "INSERT INTO jobs (id, project_id, board, spec_json, artifacts_json, status,"
                 " repo, ref, sha, run_url, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
