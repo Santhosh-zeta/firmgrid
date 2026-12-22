@@ -28,6 +28,12 @@ shell or names a command. Files are written as `image-0.bin`, `image-1.bin` in a
 fresh temporary directory, never under a name the project chose, and the directory
 is deleted after the job.
 
+**Optional flashing sandbox.** With `sandbox:` in the node config, esptool runs
+in a podman or docker container with `--network=none`, `--read-only`,
+`--cap-drop=ALL`, `no-new-privileges`, process and memory limits, the job's files
+mounted read-only, and exactly one `--device`: the board's resolved serial port.
+Without it, esptool runs as the node user, so we recommend the sandbox.
+
 **Validated flash layout.** Offsets must be 4 KiB aligned, unique, and inside the
 family's flash size, and an artifact may be flashed once per job.
 
@@ -69,8 +75,6 @@ jobs only for projects they trust.
   approval and the allowlist. Planned: per-node RF policy, so a volunteer can host
   boards in a shielded box or refuse projects that need radio
   ([roadmap](ROADMAP.md)).
-- **Flashing tools in a sandbox.** esptool runs as the node user. Planned: run it in
-  a container that sees only the one USB device and has no network.
 - **Signed jobs.** Planned: projects sign specs and artifacts, and nodes verify the
   signature, so a compromised coordinator cannot push firmware.
 - **Rate limits** on uploads and requests per token, and quotas per node.

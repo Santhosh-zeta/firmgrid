@@ -19,7 +19,7 @@ merge to main.
 - A simulated board mode for the node, so contributors can run the whole loop
   without hardware (done)
 - USB power cycling between jobs with uhubctl (done)
-- Run esptool in a container that sees only one USB device and has no network
+- Run esptool in a container that sees only one USB device and has no network (done)
 - Per-project limits on active jobs (done) and request rate limits
 - Publish the package to PyPI and tag `v0` for the action
 - Deploy a small public coordinator

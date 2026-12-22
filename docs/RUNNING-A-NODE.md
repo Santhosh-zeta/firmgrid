@@ -75,6 +75,25 @@ section; boards still work without it. On a Raspberry Pi 4 or 5 the built-in
 ports switch together, so a cycle there resets every board on them; a hub with
 per-port switching is better for more than one board.
 
+### Flash inside a container (recommended)
+
+By default esptool runs as your user. With a sandbox it runs in a container that
+has no network, a read-only filesystem, no Linux capabilities, the firmware
+mounted read-only, and only the one serial port it is flashing.
+
+```bash
+sudo apt install podman
+podman build -t localhost/firmgrid-flasher:0.1 -f containers/flasher.Containerfile containers
+```
+
+Then add to `node.yaml`:
+
+```yaml
+sandbox:
+  runtime: podman                        # or docker
+  image: localhost/firmgrid-flasher:0.1
+```
+
 ## 4. Get a token and run
 
 Ask the coordinator admin to register your node. Put the token in a file only
