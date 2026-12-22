@@ -187,7 +187,7 @@ def cmd_serve(args: argparse.Namespace) -> int:  # pragma: no cover - starts a s
 
     from firmgrid.coordinator.app import create_app
 
-    app = create_app(args.db, args.artifacts)
+    app = create_app(args.db, args.artifacts, max_active_jobs=args.max_active_jobs)
     uvicorn.run(app, host=args.host, port=args.port, proxy_headers=True)
     return 0
 
@@ -310,6 +310,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--artifacts", default="artifacts")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8080)
+    p.add_argument(
+        "--max-active-jobs",
+        type=int,
+        default=20,
+        help="queued or running jobs allowed per project (default 20)",
+    )
     p.set_defaults(func=cmd_serve)
 
     admin = csub.add_parser("admin", help="manage projects, nodes and tokens")

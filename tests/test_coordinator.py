@@ -214,3 +214,27 @@ def test_network_status_is_public(world):
     _heartbeat(world, boards=[{"id": "a", "family": "esp32-s3"}, {"id": "b", "family": "esp32"}])
     status = world.api.get("/v1/network").json()
     assert status == {"nodes_online": 1, "boards": {"esp32-s3": 1, "esp32": 1}, "jobs_queued": 0}
+
+
+def test_project_active_job_limit(tmp_path, spec_dict):
+    from fastapi.testclient import TestClient
+
+    from firmgrid.coordinator.app import create_app
+
+    app = create_app(tmp_path / "fg.db", tmp_path / "a", max_active_jobs=2)
+    api = TestClient(app)
+    _, token = app.state.coordinator.db.create_project("busy")
+    ids = {}
+    for name in ("bootloader.bin", "app.bin"):
+        ids[name] = api.post(
+            "/v1/artifacts", headers=auth(token), files={"file": (name, b"\x01")}
+        ).json()["id"]
+    body = {"spec": spec_dict, "artifacts": ids}
+    first = api.post("/v1/jobs", headers=auth(token), json=body).json()
+    assert api.post("/v1/jobs", headers=auth(token), json=body).status_code == 201
+    third = api.post("/v1/jobs", headers=auth(token), json=body)
+    assert third.status_code == 429
+    assert "limit is 2" in third.text
+    # Finished jobs no longer count.
+    api.post(f"/v1/jobs/{first['id']}/cancel", headers=auth(token))
+    assert api.post("/v1/jobs", headers=auth(token), json=body).status_code == 201

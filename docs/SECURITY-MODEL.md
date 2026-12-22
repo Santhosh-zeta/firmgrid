@@ -49,7 +49,9 @@ cannot reference another project's artifacts.
 
 **Bounded everything.** Artifacts are limited to 16 MiB, jobs to 900 s and 200
 steps, step text to 1 KiB, and stored logs to the last 256 KiB. Expired leases are
-retried once and then marked as an error.
+retried once and then marked as an error. Each project may have at most 20 queued
+or running jobs at once (`--max-active-jobs`), so one project cannot fill the queue
+for everyone.
 
 **HTTPS only.** Nodes refuse a plain `http://` coordinator except on localhost.
 
@@ -68,7 +70,7 @@ jobs only for projects they trust.
   signature, so a compromised coordinator cannot push firmware.
 - **Board recovery.** Planned: USB power cycling between jobs (uhubctl), so a
   firmware that bricks the USB port cannot block the next job.
-- **Rate limits and quotas** per project and per node.
+- **Rate limits** on uploads and requests per token, and quotas per node.
 - **Fork pull requests.** GitHub does not give secrets to workflows from forks, so
   hardware runs on fork PRs need a maintainer-approved flow, planned for later.
 
