@@ -1,0 +1,105 @@
+"""The node agent's main loop: heartbeat, lease, run, report."""
+
+from __future__ import annotations
+
+import logging
+import signal
+import threading
+import time
+
+import httpx
+
+from firmgrid import __version__
+from firmgrid.client import ApiError, NodeClient
+from firmgrid.node.config import BoardConfig, NodeConfig
+from firmgrid.node.flasher import EsptoolFlasher, Flasher
+from firmgrid.node.runner import JobRunner, TransportFactory
+from firmgrid.protocol import BoardInfo, HeartbeatRequest
+from firmgrid.results import JobResult, JobStatus
+
+log = logging.getLogger("firmgrid.node")
+
+HEARTBEAT_EVERY_S = 30
+
+
+def _serial_transport(board: BoardConfig, baud: int):  # pragma: no cover - needs hardware
+    from firmgrid.node.transport import SerialTransport
+
+    return SerialTransport(board.port, baud, reset=board.reset)
+
+
+class NodeAgent:
+    def __init__(
+        self,
+        config: NodeConfig,
+        *,
+        client: NodeClient | None = None,
+        flasher: Flasher | None = None,
+        open_transport: TransportFactory | None = None,
+    ) -> None:
+        self.config = config
+        self.client = client or NodeClient(config.coordinator, config.token())
+        self.runner = JobRunner(
+            self.client,
+            flasher or EsptoolFlasher(),
+            open_transport or _serial_transport,
+            config.work_dir,
+        )
+        self._stop = threading.Event()
+        self._last_heartbeat = 0.0
+
+    def stop(self, *_: object) -> None:
+        log.info("stopping after the current job")
+        self._stop.set()
+
+    def heartbeat(self) -> None:
+        self.client.heartbeat(
+            HeartbeatRequest(
+                agent_version=__version__,
+                boards=[BoardInfo(id=b.id, family=b.family) for b in self.config.boards],
+                accept_projects=self.config.accept_projects,
+            )
+        )
+        self._last_heartbeat = time.monotonic()
+
+    def run_once(self) -> bool:
+        """Lease and run at most one job. Returns True if a job ran."""
+        if time.monotonic() - self._last_heartbeat >= HEARTBEAT_EVERY_S:
+            self.heartbeat()
+        lease = self.client.lease([b.id for b in self.config.boards])
+        if lease is None:
+            return False
+        board = next((b for b in self.config.boards if b.id == lease.board_id), None)
+        if board is None:
+            result = JobResult(status=JobStatus.ERROR, summary=f"unknown board {lease.board_id}")
+        else:
+            log.info("running %s for %s on %s", lease.job_id, lease.project, board.id)
+            try:
+                result = self.runner.run(lease, board)
+            except Exception as exc:  # a node bug must not leave the job hanging
+                log.exception("job %s crashed the runner", lease.job_id)
+                result = JobResult(status=JobStatus.ERROR, summary=f"node error: {exc}")
+        self.client.report(lease.job_id, result)
+        log.info("%s finished: %s (%s)", lease.job_id, result.status, result.summary)
+        return True
+
+    def run_forever(self) -> None:
+        signal.signal(signal.SIGTERM, self.stop)
+        signal.signal(signal.SIGINT, self.stop)
+        log.info(
+            "node agent %s serving %d board(s) for %s",
+            __version__,
+            len(self.config.boards),
+            self.config.coordinator,
+        )
+        backoff = self.config.poll_interval_s
+        while not self._stop.is_set():
+            try:
+                ran = self.run_once()
+                backoff = self.config.poll_interval_s
+                if ran:
+                    continue
+            except (httpx.HTTPError, ApiError) as exc:
+                log.warning("coordinator unreachable or refused: %s", exc)
+                backoff = min(backoff * 2, 300)
+            self._stop.wait(backoff)

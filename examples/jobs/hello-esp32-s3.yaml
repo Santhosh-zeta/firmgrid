@@ -1,0 +1,30 @@
+# A minimal FirmGrid job: flash an ESP-IDF build to an ESP32-S3, reset it,
+# and check that the app boots and answers on the serial console.
+version: 1
+board: esp32-s3
+baud: 115200
+timeout_s: 120
+
+flash:
+  - artifact: bootloader.bin
+    offset: 0x0
+  - artifact: partition-table.bin
+    offset: 0x8000
+  - artifact: app.bin
+    offset: 0x10000
+
+# Serial text that fails the job at once, whatever step is running.
+fail_on:
+  - "Guru Meditation Error"
+  - "abort() was called"
+  - "Backtrace:"
+
+steps:
+  - reset: true
+  - name: app starts
+    expect: "app_main started"
+    timeout_s: 15
+  - send: "ping\n"
+  - name: console answers
+    expect: "pong"
+    timeout_s: 5

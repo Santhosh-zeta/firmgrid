@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement or a new board family.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do that FirmGrid makes hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+  - type: checkboxes
+    id: security
+    attributes:
+      label: Security
+      options:
+        - label: This does not let a job run code on a volunteer's node.

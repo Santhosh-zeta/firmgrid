@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "firmgrid"
+dynamic = ["version"]
+description = "Volunteer-hosted hardware-in-the-loop testing for open source firmware."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Santhosh V" }]
+keywords = ["embedded", "firmware", "hardware-in-the-loop", "hil", "ci", "esp32", "raspberry-pi", "testing"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Embedded Systems",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  "pydantic>=2.6,<3",
+  "pyyaml>=6.0",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+coordinator = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "python-multipart>=0.0.9",
+]
+node = [
+  "pyserial>=3.5",
+  "esptool>=4.7",
+]
+dev = [
+  "firmgrid[coordinator,node]",
+  "pytest>=8",
+  "ruff>=0.5",
+]
+
+[project.scripts]
+firmgrid = "firmgrid.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Santhosh-zeta/firmgrid"
+Issues = "https://github.com/Santhosh-zeta/firmgrid/issues"
+
+[tool.hatch.version]
+path = "src/firmgrid/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/firmgrid"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S603"]  # subprocess calls are argument lists, never a shell
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]

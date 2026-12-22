@@ -1,0 +1,21 @@
+name: I want to host a node
+description: Offer boards to the FirmGrid network.
+labels: [node-host]
+body:
+  - type: textarea
+    id: boards
+    attributes:
+      label: Boards you can host
+      description: Board families and how many, for example "2x ESP32-S3-DevKitC, 1x ESP32-C3".
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host machine
+      description: For example Raspberry Pi 4, 4 GB.
+  - type: input
+    id: region
+    attributes:
+      label: Rough region
+      description: Country or time zone, to spread the network. No address needed.

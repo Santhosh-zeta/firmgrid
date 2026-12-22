@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in FirmGrid does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Part
+      options: [coordinator, node agent, CLI, GitHub Action, job spec, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: FirmGrid version, OS, Python version, board family if relevant.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Remove any tokens before pasting.
+      render: text

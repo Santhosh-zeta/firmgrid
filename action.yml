@@ -1,0 +1,72 @@
+name: FirmGrid hardware test
+description: Flash your firmware onto a real board in the FirmGrid network and run its serial test.
+author: Santhosh V
+branding:
+  icon: cpu
+  color: blue
+
+inputs:
+  coordinator:
+    description: Base URL of the FirmGrid coordinator.
+    required: true
+  token:
+    description: Your project token. Store it as a repository secret.
+    required: true
+  spec:
+    description: Path to the job spec (YAML).
+    required: true
+  artifacts:
+    description: |
+      One NAME=PATH per line, mapping each artifact named in the spec to a built file.
+    required: true
+  wait-timeout:
+    description: Seconds to wait for a free board and the result.
+    default: "1800"
+  python-version:
+    description: Python used to run the FirmGrid client.
+    default: "3.12"
+
+outputs:
+  job-id:
+    description: The FirmGrid job id.
+    value: ${{ steps.run.outputs.job-id }}
+  status:
+    description: passed, failed or error.
+    value: ${{ steps.run.outputs.status }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install the FirmGrid client
+      shell: bash
+      run: python -m pip install --quiet "$ACTION_PATH"
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+
+    - name: Run the hardware test
+      id: run
+      shell: bash
+      # Inputs reach the script only through environment variables, never by
+      # being pasted into the script text, so a crafted input cannot inject shell.
+      env:
+        FIRMGRID_COORDINATOR: ${{ inputs.coordinator }}
+        FIRMGRID_TOKEN: ${{ inputs.token }}
+        FIRMGRID_SPEC: ${{ inputs.spec }}
+        FIRMGRID_ARTIFACTS: ${{ inputs.artifacts }}
+        FIRMGRID_WAIT: ${{ inputs.wait-timeout }}
+      run: |
+        set -euo pipefail
+        args=()
+        while IFS= read -r line; do
+          line="${line#"${line%%[![:space:]]*}"}"
+          line="${line%"${line##*[![:space:]]}"}"
+          [ -n "$line" ] && args+=(--artifact "$line")
+        done <<< "$FIRMGRID_ARTIFACTS"
+        firmgrid job run "$FIRMGRID_SPEC" \
+          --coordinator "$FIRMGRID_COORDINATOR" \
+          --wait-timeout "$FIRMGRID_WAIT" \
+          "${args[@]}"

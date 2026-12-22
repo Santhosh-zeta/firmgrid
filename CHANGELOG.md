@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-23
+
+### Added
+
+- Job spec v1: board family, flash images, declarative serial steps, fail patterns.
+- Coordinator API with project and node tokens, artifact storage with SHA-256,
+  job queue, leases with one retry, cancellation and a public network summary.
+- Node agent: heartbeat, lease, checksum-verified downloads, esptool flashing,
+  serial step engine, clean shutdown.
+- `firmgrid` CLI for projects, nodes and coordinator admins.
+- GitHub Action wrapping `firmgrid job run`.
+- Documentation: architecture, job spec, running a node, security model, roadmap.
