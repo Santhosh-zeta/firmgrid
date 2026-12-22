@@ -37,7 +37,7 @@ you tell FirmGrid the family in the config.
 
 ## 3. Describe them
 
-Copy [examples/node.yaml](../examples/node.yaml) to `node.yaml`, then:
+Copy [examples/node.example.yaml](../examples/node.example.yaml) to `node.yaml`, then:
 
 ```bash
 firmgrid node check --config node.yaml

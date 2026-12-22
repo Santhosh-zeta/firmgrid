@@ -1,0 +1,24 @@
+# FirmGrid node config. Copy to node.yaml, edit, then check it with:
+#   firmgrid node check --config node.yaml
+coordinator: https://firmgrid.example.org
+
+# The node token from the coordinator admin. Or set FIRMGRID_NODE_TOKEN instead.
+token_file: ~/.config/firmgrid/node.token
+
+# Where downloaded firmware is kept while a job runs. Deleted after each job.
+work_dir: ~/.local/share/firmgrid
+
+# Which projects you run jobs for. "*" means every project the network approved.
+accept_projects:
+  - "*"
+
+# One entry per board plugged into this Pi. Find ports with: firmgrid node discover
+# Use /dev/serial/by-id/... paths: /dev/ttyUSB0 can change after a reboot.
+boards:
+  - id: s3-a
+    family: esp32-s3
+    port: /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_AA:BB:CC:DD:EE:FF-if00
+  - id: wroom-a
+    family: esp32
+    port: /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0
+    reset: rts   # rts (usual auto-reset wiring) or none

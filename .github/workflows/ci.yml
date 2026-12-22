@@ -40,7 +40,7 @@ jobs:
       - name: Validate example specs and configs
         run: |
           for spec in examples/jobs/*.yaml; do firmgrid job validate "$spec"; done
-          firmgrid node check --config examples/node.yaml
+          firmgrid node check --config examples/node.example.yaml
 
   package:
     runs-on: ubuntu-latest
