@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Simulated board mode: `firmgrid node run --simulate` and `scripts/demo.sh`
+  run the whole loop with no hardware (#4).
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

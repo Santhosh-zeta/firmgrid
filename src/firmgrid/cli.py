@@ -229,7 +229,17 @@ def cmd_node_run(args: argparse.Namespace) -> int:  # pragma: no cover - needs h
     from firmgrid.node.config import load_node_config
 
     config = load_node_config(args.config)
-    NodeAgent(config).run_forever()
+    if args.simulate:
+        from firmgrid.node.simulator import SimulatedFlasher, simulated_transport
+
+        logging.getLogger("firmgrid.node").warning(
+            "simulated mode: no board is flashed and no serial port is opened"
+        )
+        NodeAgent(
+            config, flasher=SimulatedFlasher(), open_transport=simulated_transport
+        ).run_forever()
+    else:
+        NodeAgent(config).run_forever()
     return 0
 
 
@@ -323,6 +333,9 @@ def build_parser() -> argparse.ArgumentParser:
     nsub = node.add_subparsers(dest="node_cmd", required=True)
     p = nsub.add_parser("run", help="start the node agent")
     p.add_argument("--config", default="node.yaml")
+    p.add_argument(
+        "--simulate", action="store_true", help="answer from simulated boards; flash nothing"
+    )
     p.set_defaults(func=cmd_node_run)
     p = nsub.add_parser("check", help="validate a node config and look for its ports")
     p.add_argument("--config", default="node.yaml")

@@ -1,0 +1,16 @@
+# A node with one simulated ESP32-S3, for trying FirmGrid with no hardware:
+#   firmgrid node run --simulate --config examples/node.simulated.yaml
+# It answers the job in examples/jobs/hello-esp32-s3.yaml.
+coordinator: http://127.0.0.1:8080
+work_dir: ./.firmgrid-work
+boards:
+  - id: sim-s3
+    family: esp32-s3
+    port: simulated
+    simulate:
+      on_reset: |
+        ESP-ROM:esp32s3-20210327
+        I (312) main_task: Calling app_main()
+        app_main started
+      replies:
+        "ping\n": "pong\n"

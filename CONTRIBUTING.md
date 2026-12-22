@@ -11,7 +11,11 @@ cd firmgrid
 python3 -m venv .venv && . .venv/bin/activate
 python3 -m pip install -e ".[dev]"
 pytest
+./scripts/demo.sh   # the full loop with a simulated board
 ```
+
+To run a node by hand without hardware, use
+`firmgrid node run --simulate --config examples/node.simulated.yaml`.
 
 ## Before you open a pull request
 
