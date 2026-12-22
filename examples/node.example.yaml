@@ -12,6 +12,11 @@ work_dir: ~/.local/share/firmgrid
 accept_projects:
   - "*"
 
+# Recommended: flash inside a container. Build the image first, see docs/RUNNING-A-NODE.md.
+sandbox:
+  runtime: podman
+  image: localhost/firmgrid-flasher:0.1
+
 # One entry per board plugged into this Pi. Find ports with: firmgrid node discover
 # Use /dev/serial/by-id/... paths: /dev/ttyUSB0 can change after a reboot.
 boards:

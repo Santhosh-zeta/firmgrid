@@ -13,6 +13,7 @@ All notable changes are listed here. The format follows
 - Public status page at `/`: nodes and boards online, queue, recent results (#5).
 - A limit on queued or running jobs per project, 20 by default (#7).
 - USB power cycling with uhubctl before each job and after errors (#6).
+- Optional container sandbox for esptool: no network, read-only, one device (#8).
 
 ## [0.1.0] - 2026-12-23
 

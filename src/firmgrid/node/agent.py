@@ -29,6 +29,14 @@ def _serial_transport(board: BoardConfig, baud: int):  # pragma: no cover - need
     return SerialTransport(board.port, baud, reset=board.reset)
 
 
+def default_flasher(config: NodeConfig) -> Flasher:
+    if config.sandbox is None:
+        return EsptoolFlasher()
+    from firmgrid.node.sandbox import ContainerFlasher
+
+    return ContainerFlasher(config.sandbox.runtime, config.sandbox.image)
+
+
 class NodeAgent:
     def __init__(
         self,
@@ -44,7 +52,7 @@ class NodeAgent:
         self.client = client or NodeClient(config.coordinator, config.token())
         self.runner = JobRunner(
             self.client,
-            flasher or EsptoolFlasher(),
+            flasher or default_flasher(config),
             open_transport or _serial_transport,
             config.work_dir,
         )

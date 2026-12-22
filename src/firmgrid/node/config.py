@@ -70,6 +70,19 @@ class BoardConfig(BaseModel):
         return value
 
 
+class SandboxConfig(BaseModel):
+    """Run the flashing tool in a container. See docs/RUNNING-A-NODE.md."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    runtime: Literal["podman", "docker"] = "podman"
+    image: str = Field(
+        default="localhost/firmgrid-flasher:0.1",
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._/:@-]{0,254}$",
+        description="Image built from containers/flasher.Containerfile.",
+    )
+
+
 class NodeConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -80,6 +93,9 @@ class NodeConfig(BaseModel):
     accept_projects: list[str] = Field(
         default_factory=lambda: ["*"],
         description="Project names this node runs jobs for. '*' accepts all approved projects.",
+    )
+    sandbox: SandboxConfig | None = Field(
+        default=None, description="Flash inside a container. Recommended."
     )
     boards: list[BoardConfig] = Field(min_length=1, max_length=32)
 
