@@ -17,10 +17,10 @@ Goal: ColdGuard runs its firmware tests on a real ESP32 through FirmGrid on ever
 merge to main.
 
 - A simulated board mode for the node, so contributors can run the whole loop
-  without hardware
-- USB power cycling between jobs with uhubctl
+  without hardware (done)
+- USB power cycling between jobs with uhubctl (done)
 - Run esptool in a container that sees only one USB device and has no network
-- Per-project and per-node rate limits
+- Per-project limits on active jobs (done) and request rate limits
 - Publish the package to PyPI and tag `v0` for the action
 - Deploy a small public coordinator
 

@@ -8,11 +8,12 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from firmgrid import __version__
+from firmgrid.coordinator.dashboard import render_dashboard
 from firmgrid.coordinator.db import Database, Principal
-from firmgrid.coordinator.service import Coordinator, ServiceError
+from firmgrid.coordinator.service import DEFAULT_MAX_ACTIVE_JOBS, Coordinator, ServiceError
 from firmgrid.protocol import (
     ArtifactView,
     HeartbeatRequest,
@@ -24,8 +25,13 @@ from firmgrid.protocol import (
 from firmgrid.results import JobResult
 
 
-def create_app(db_path: str | Path, artifact_dir: str | Path) -> FastAPI:
-    coordinator = Coordinator(Database(db_path), artifact_dir)
+def create_app(
+    db_path: str | Path,
+    artifact_dir: str | Path,
+    *,
+    max_active_jobs: int = DEFAULT_MAX_ACTIVE_JOBS,
+) -> FastAPI:
+    coordinator = Coordinator(Database(db_path), artifact_dir, max_active_jobs=max_active_jobs)
     app = FastAPI(
         title="FirmGrid coordinator",
         version=__version__,
@@ -57,6 +63,17 @@ def create_app(db_path: str | Path, artifact_dir: str | Path) -> FastAPI:
 
     Project = Annotated[Principal, Depends(project)]
     Node = Annotated[Principal, Depends(node)]
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def dashboard() -> HTMLResponse:
+        return HTMLResponse(
+            render_dashboard(coordinator),
+            headers={
+                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "no-referrer",
+            },
+        )
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:

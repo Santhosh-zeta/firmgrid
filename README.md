@@ -118,6 +118,9 @@ firmgrid coordinator admin --db firmgrid.db add-node pi-1 --owner you # prints a
 firmgrid coordinator serve --db firmgrid.db --artifacts artifacts --host 0.0.0.0 --port 8080
 ```
 
+The coordinator serves a public status page at `/` (boards online, queue, recent
+results; never tokens, logs or who hosted a job) and API docs at `/docs`.
+
 Put it behind HTTPS (Caddy or a Cloudflare Tunnel both work). Nodes refuse plain
 `http://` coordinators except on localhost.
 
