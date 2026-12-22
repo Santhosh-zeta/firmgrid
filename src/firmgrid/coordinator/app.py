@@ -8,9 +8,10 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from firmgrid import __version__
+from firmgrid.coordinator.dashboard import render_dashboard
 from firmgrid.coordinator.db import Database, Principal
 from firmgrid.coordinator.service import Coordinator, ServiceError
 from firmgrid.protocol import (
@@ -57,6 +58,17 @@ def create_app(db_path: str | Path, artifact_dir: str | Path) -> FastAPI:
 
     Project = Annotated[Principal, Depends(project)]
     Node = Annotated[Principal, Depends(node)]
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def dashboard() -> HTMLResponse:
+        return HTMLResponse(
+            render_dashboard(coordinator),
+            headers={
+                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "no-referrer",
+            },
+        )
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:

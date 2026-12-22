@@ -303,6 +303,36 @@ class Coordinator:
         )
         return {"nodes_online": online, "boards": families, "jobs_queued": queued["n"]}
 
+    def recent_jobs(self, limit: int = 20) -> list[dict[str, object]]:
+        """Recently finished jobs for the public dashboard. No logs, tokens or artifacts."""
+        rows = self.db.all(
+            "SELECT j.board, j.status, j.started_at, j.finished_at, p.name AS project"
+            " FROM jobs j JOIN projects p ON p.id = j.project_id"
+            " WHERE j.finished_at IS NOT NULL ORDER BY j.finished_at DESC LIMIT ?",
+            limit,
+        )
+        return [
+            {
+                "project": r["project"],
+                "board": r["board"],
+                "status": r["status"],
+                "finished_at": r["finished_at"],
+                "duration_s": (
+                    None
+                    if r["started_at"] is None
+                    else max(0.0, r["finished_at"] - r["started_at"])
+                ),
+            }
+            for r in rows
+        ]
+
+    def stats_24h(self) -> dict[str, int]:
+        since = time.time() - 86400
+        rows = self.db.all(
+            "SELECT status, COUNT(*) AS n FROM jobs WHERE finished_at >= ? GROUP BY status", since
+        )
+        return {r["status"]: r["n"] for r in rows}
+
     # -- housekeeping -------------------------------------------------------------
 
     def _expire_leases(self) -> None:
