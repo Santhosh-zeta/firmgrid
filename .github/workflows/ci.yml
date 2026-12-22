@@ -41,6 +41,18 @@ jobs:
         run: |
           for spec in examples/jobs/*.yaml; do firmgrid job validate "$spec"; done
           firmgrid node check --config examples/node.example.yaml
+          firmgrid node check --config examples/node.simulated.yaml
+
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - name: Full loop with a simulated board
+        run: ./scripts/demo.sh
 
   package:
     runs-on: ubuntu-latest

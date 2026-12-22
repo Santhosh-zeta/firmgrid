@@ -15,6 +15,18 @@ from firmgrid.boards import FAMILIES, get_family
 _BOARD_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 
 
+class SimulateConfig(BaseModel):
+    """How a board answers under ``firmgrid node run --simulate``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    on_reset: str = Field(default="", max_length=4096, description="Printed after each reset.")
+    replies: dict[str, str] = Field(
+        default_factory=dict,
+        description="When the received text ends with a key, print its value.",
+    )
+
+
 class BoardConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -22,6 +34,7 @@ class BoardConfig(BaseModel):
     family: str
     port: str = Field(description="Prefer a stable /dev/serial/by-id/... path.")
     reset: Literal["rts", "none"] = "rts"
+    simulate: SimulateConfig | None = None
 
     @field_validator("id")
     @classmethod

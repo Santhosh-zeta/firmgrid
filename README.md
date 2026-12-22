@@ -42,6 +42,18 @@ regular expression). The firmware runs on the board, not on your Pi. Read the
 full [security model](docs/SECURITY-MODEL.md), including what v0.1 does not yet
 protect against.
 
+## Try it in two minutes, no hardware needed
+
+```bash
+git clone https://github.com/Santhosh-zeta/firmgrid && cd firmgrid
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install -e ".[dev]"
+./scripts/demo.sh
+```
+
+This starts a coordinator and a node with a simulated ESP32-S3, submits the
+example job, and prints the result, the same way a GitHub Action would see it.
+
 ## Quick start
 
 ### Test your firmware (project)
