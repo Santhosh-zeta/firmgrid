@@ -55,6 +55,11 @@ for everyone.
 
 **HTTPS only.** Nodes refuse a plain `http://` coordinator except on localhost.
 
+**Board recovery.** With a `power` section, a board is power-cycled through
+uhubctl before each job and after any infrastructure error, so a firmware that
+hangs the USB port cannot block the next job. The uhubctl call is a fixed
+argument list, and the hub location is validated against uhubctl's format.
+
 **Volunteer control.** `accept_projects` in the node config lets a volunteer run
 jobs only for projects they trust.
 
@@ -68,8 +73,6 @@ jobs only for projects they trust.
   a container that sees only the one USB device and has no network.
 - **Signed jobs.** Planned: projects sign specs and artifacts, and nodes verify the
   signature, so a compromised coordinator cannot push firmware.
-- **Board recovery.** Planned: USB power cycling between jobs (uhubctl), so a
-  firmware that bricks the USB port cannot block the next job.
 - **Rate limits** on uploads and requests per token, and quotas per node.
 - **Fork pull requests.** GitHub does not give secrets to workflows from forks, so
   hardware runs on fork PRs need a maintainer-approved flow, planned for later.
