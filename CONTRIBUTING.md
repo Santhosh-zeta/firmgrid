@@ -43,4 +43,6 @@ something like that, open an issue first so we can find a safe design. See
 - Python 3.11+, type hints everywhere, small functions with clear names.
 - Errors a volunteer or a project will read are full sentences that say what to do.
 
+Maintainers: the release steps are in [docs/RELEASING.md](docs/RELEASING.md).
+
 By contributing you agree that your contribution is licensed under Apache-2.0.
