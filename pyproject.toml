@@ -7,7 +7,7 @@ name = "firmgrid"
 dynamic = ["version"]
 description = "Volunteer-hosted hardware-in-the-loop testing for open source firmware."
 readme = "README.md"
-license = "Apache-2.0"
+license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "Santhosh V" }]

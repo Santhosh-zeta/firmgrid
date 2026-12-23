@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/Santhosh-zeta/firmgrid/actions/workflows/ci.yml/badge.svg)](https://github.com/Santhosh-zeta/firmgrid/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Santhosh-zeta/firmgrid/actions/workflows/codeql.yml/badge.svg)](https://github.com/Santhosh-zeta/firmgrid/actions/workflows/codeql.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-1f6feb.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-3776ab.svg)](pyproject.toml)
 [![Good first issues](https://img.shields.io/github/issues/Santhosh-zeta/firmgrid/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Santhosh-zeta/firmgrid/labels/good%20first%20issue)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2ea44f.svg)](CONTRIBUTING.md)
@@ -248,4 +248,4 @@ gives you a ready citation from [CITATION.cff](CITATION.cff).
 
 ## License
 
-[Apache 2.0](LICENSE). Copyright 2026 Santhosh V.
+[MIT](LICENSE). Copyright 2026 Santhosh V.

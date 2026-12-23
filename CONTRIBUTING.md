@@ -77,4 +77,4 @@ everyone who has contributed.
 
 Maintainers: the release steps are in [docs/RELEASING.md](docs/RELEASING.md).
 
-By contributing you agree that your contribution is licensed under Apache-2.0.
+By contributing you agree that your contribution is licensed under the MIT License.

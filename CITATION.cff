@@ -6,7 +6,7 @@ authors:
   - family-names: "V"
     given-names: "Santhosh"
 repository-code: "https://github.com/Santhosh-zeta/firmgrid"
-license: Apache-2.0
+license: MIT
 version: 0.1.0
 date-released: 2026-12-23
 keywords:
