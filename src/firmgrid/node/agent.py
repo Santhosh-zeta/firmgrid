@@ -57,7 +57,9 @@ class NodeAgent:
             config.work_dir,
         )
         self._stop = threading.Event()
-        self._last_heartbeat = 0.0
+        # None until the first heartbeat. A monotonic clock can start near zero
+        # right after boot, so comparing against 0.0 would skip the first one.
+        self._last_heartbeat: float | None = None
 
     def stop(self, *_: object) -> None:
         log.info("stopping after the current job")
@@ -75,7 +77,10 @@ class NodeAgent:
 
     def run_once(self) -> bool:
         """Lease and run at most one job. Returns True if a job ran."""
-        if time.monotonic() - self._last_heartbeat >= HEARTBEAT_EVERY_S:
+        if (
+            self._last_heartbeat is None
+            or time.monotonic() - self._last_heartbeat >= HEARTBEAT_EVERY_S
+        ):
             self.heartbeat()
         lease = self.client.lease([b.id for b in self.config.boards])
         if lease is None:

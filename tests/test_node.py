@@ -158,3 +158,13 @@ def test_example_node_config_is_valid():
     from firmgrid.node.config import load_node_config
 
     load_node_config(Path(__file__).parent.parent / "examples" / "node.example.yaml")
+
+
+def test_first_run_heartbeats_even_right_after_boot(world, tmp_path, spec_dict, monkeypatch):
+    # On a freshly booted Pi or CI runner the monotonic clock is close to zero.
+    monkeypatch.setattr("firmgrid.node.agent.time.monotonic", lambda: 5.0)
+    project, job, agent, *_ = _setup(
+        world, tmp_path, spec_dict, {"reset": b"boot: ready\n", "ping\n": b"pong\n"}
+    )
+    assert agent.run_once() is True
+    assert project.get(job.id).status is JobStatus.PASSED

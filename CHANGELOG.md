@@ -18,6 +18,12 @@ All notable changes are listed here. The format follows
 - Contributor guides: starter tasks, support page, full code of conduct, a docs
   issue form, code owners, citation file and CodeQL scanning.
 
+### Fixed
+
+- A node started right after its machine boots now sends its first heartbeat
+  at once instead of after up to 30 seconds. This also made node tests fail on
+  freshly started CI runners.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
