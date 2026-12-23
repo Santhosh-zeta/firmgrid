@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Ask a question
+    url: https://github.com/Santhosh-zeta/firmgrid/discussions
+    about: Questions, ideas and show-and-tell go to Discussions.
   - name: Report a security problem
     url: https://github.com/Santhosh-zeta/firmgrid/security/advisories/new
-    about: Please report vulnerabilities privately.
+    about: Please report vulnerabilities privately, never in a public issue.

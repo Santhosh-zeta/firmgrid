@@ -1,0 +1,8 @@
+# Every change is reviewed by the maintainer.
+* @Santhosh-zeta
+
+# Changes that touch what a job can make a node do get extra care.
+/src/firmgrid/spec.py          @Santhosh-zeta
+/src/firmgrid/node/            @Santhosh-zeta
+/docs/SECURITY-MODEL.md        @Santhosh-zeta
+/.github/workflows/            @Santhosh-zeta

@@ -15,6 +15,8 @@ All notable changes are listed here. The format follows
 - USB power cycling with uhubctl before each job and after errors (#6).
 - Optional container sandbox for esptool: no network, read-only, one device (#8).
 - Release workflow: PyPI trusted publishing and a moving `v0` tag for the Action (#17).
+- Contributor guides: starter tasks, support page, full code of conduct, a docs
+  issue form, code owners, citation file and CodeQL scanning.
 
 ## [0.1.0] - 2026-12-23
 

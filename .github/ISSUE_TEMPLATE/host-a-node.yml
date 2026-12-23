@@ -1,6 +1,6 @@
 name: I want to host a node
 description: Offer boards to the FirmGrid network.
-labels: [node-host]
+labels: [node-host, needs-triage]
 body:
   - type: textarea
     id: boards

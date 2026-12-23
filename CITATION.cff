@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use FirmGrid in research or teaching, please cite it as below."
+title: "FirmGrid: volunteer-hosted hardware-in-the-loop testing for open source firmware"
+type: software
+authors:
+  - family-names: "V"
+    given-names: "Santhosh"
+repository-code: "https://github.com/Santhosh-zeta/firmgrid"
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-12-23
+keywords:
+  - embedded
+  - firmware
+  - hardware-in-the-loop
+  - continuous-integration
+  - esp32
+  - raspberry-pi
